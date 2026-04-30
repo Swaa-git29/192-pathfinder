@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pathfinder | VishwaNova 2026</title>
+    <meta name="description" content="A* pathfinding visualizer — draw walls, watch the algorithm explore and find the shortest path">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="grid"></canvas>
+    <div class="focus-overlay" id="focus-overlay"></div>
+    <div class="focus-panel">
+        <h2>Pathfinder</h2>
+        <p>Draw walls · Set start & end · Watch A* explore</p>
+        <div class="fp-tools">
+            <button class="fp-btn active" data-tool="wall">🧱 Wall</button>
+            <button class="fp-btn" data-tool="start">🟢 Start</button>
+            <button class="fp-btn" data-tool="end">🔴 End</button>
+            <button class="fp-btn" data-tool="erase">🧹 Erase</button>
+        </div>
+        <div class="fp-algos">
+            <button class="fp-algo active" data-algo="astar">A*</button>
+            <button class="fp-algo" data-algo="dijkstra">Dijkstra</button>
+            <button class="fp-algo" data-algo="bfs">BFS</button>
+        </div>
+        <div class="fp-actions">
+            <button class="fp-act primary" id="btn-find">⚡ Find Path</button>
+            <button class="fp-act" id="btn-maze">🏗️ Gen Maze</button>
+            <button class="fp-act" id="btn-clear">✨ Clear</button>
+        </div>
+        <div class="fp-stats">
+            <span>Explored: <strong id="explored">0</strong></span>
+            <span>Path: <strong id="path-len">0</strong></span>
+            <span>Time: <strong id="solve-time">0ms</strong></span>
+        </div>
+    </div>
+    <audio id="bg-audio" loop></audio>
+    <button id="audio-toggle">🎵</button>
+    <script src="script.js"></script>
+
+    <!-- Audio System -->
+    <div id="audio-controls" style="position: fixed; bottom: 20px; right: 20px; z-index: 1000; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 50%; cursor: pointer; transition: all 0.3s; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(5px); width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+        <svg id="audio-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+    </div>
+    <audio id="bg-audio" loop>
+        <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_c8c8a73456.mp3" type="audio/mpeg">
+    </audio>
+    <script>
+        const audio = document.getElementById('bg-audio');
+        const audioControls = document.getElementById('audio-controls');
+        const audioIcon = document.getElementById('audio-icon');
+        let isPlaying = false;
+
+        function toggleAudio() {
+            if (isPlaying) {
+                audio.pause();
+                audioIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+            } else {
+                audio.play().then(() => {
+                    audioIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
+                }).catch(e => console.log("Playback failed"));
+            }
+            isPlaying = !isPlaying;
+        }
+
+        audioControls.addEventListener('click', toggleAudio);
+
+        // Global interaction listener for autoplay
+        document.addEventListener('click', () => {
+            if (!isPlaying) {
+                audio.play().then(() => {
+                    isPlaying = true;
+                    audioIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
+                });
+            }
+        }, { once: true });
+    </script>
+    </body>
+</html>
